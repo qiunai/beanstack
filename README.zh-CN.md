@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <img alt="version" src="https://img.shields.io/badge/version-0.3.0-green.svg">
+  <img alt="version" src="https://img.shields.io/badge/version-0.3.1-green.svg">
   <img alt="Agent Skill" src="https://img.shields.io/badge/Agent%20Skill-SKILL.md-d97757.svg">
   <img alt="hosts" src="https://img.shields.io/badge/hosts-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-555.svg">
   <img alt="OpenSpec" src="https://img.shields.io/badge/built%20on-OpenSpec-7c3aed.svg">
@@ -415,7 +415,7 @@ beanstack/
 
 ## 路线图
 
-当前 **v0.3.0**。技能正文目前是中文，英文版排在后续版本。
+当前 **v0.3.1**。技能正文目前是中文，英文版排在后续版本。
 
 - **v0.3.0（当前）**：Gemini 可用时的派工路由（前端 Neon、验证 Hydrogen、后端仍 Sol）、去 AI 味规则 `writing.md`、对抗复核与 PR 守护、完成审计、Lean 4 证明判据
 - **v0.2.0**：开源配套钩子套件（子代理纪律、模式切换、压缩保真、验证收尾拦截、强制中文配置）、底部状态栏参考脚本、Claude Design 前端设计规范与完整模型实测明细表

@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <img alt="version" src="https://img.shields.io/badge/version-0.3.0-green.svg">
+  <img alt="version" src="https://img.shields.io/badge/version-0.3.1-green.svg">
   <img alt="Agent Skill" src="https://img.shields.io/badge/Agent%20Skill-SKILL.md-d97757.svg">
   <img alt="hosts" src="https://img.shields.io/badge/hosts-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-555.svg">
   <img alt="OpenSpec" src="https://img.shields.io/badge/built%20on-OpenSpec-7c3aed.svg">
@@ -415,7 +415,7 @@ beanstack/
 
 ## Roadmap
 
-Current release: **v0.3.0**. The skill text is currently in Chinese; the English edition is next.
+Current release: **v0.3.1**. The skill text is currently in Chinese; the English edition is next.
 
 - **v0.3.0 (current)**: routing for when Gemini is available (Neon for frontend, Hydrogen for verification, Sol keeps the backend), the `writing.md` anti-slop rules, adversarial review and PR babysitting, a completion audit, and Lean 4 proof criteria
 - **v0.2.0**: companion hook suite (subagent discipline, mode/switch parsing, compaction recovery, verifier/stop guards, Chinese output config), bottom status line reference, Claude Design frontend workflow, and full task-by-task benchmark tables

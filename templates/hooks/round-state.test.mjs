@@ -4,15 +4,19 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { detectMode, detectSwitches } from "./round-state.mjs";
 
-const HOOK = new URL("./round-state.mjs", import.meta.url).pathname;
+// fileURLToPath 会解码路径里的空格等字符；URL.pathname 不解码，仓库路径带空格时找不到文件。
+const HOOK = fileURLToPath(new URL("./round-state.mjs", import.meta.url));
 
 function runHook(subcmd, payload, env = {}) {
   return execFileSync("node", [HOOK, subcmd], {
     input: JSON.stringify(payload),
     encoding: "utf8",
     env: { ...process.env, CLAUDECODE: "1", ...env },
+    timeout: 60_000,
+    killSignal: "SIGKILL",
   });
 }
 

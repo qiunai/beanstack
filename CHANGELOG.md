@@ -2,6 +2,11 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循 [SemVer](https://semver.org/)。版本规则见 [ROADMAP.md](ROADMAP.md#版本规则--versioning)。
 
+## [0.3.1] - 2026-12-01
+
+### Fixed
+- `templates/hooks/round-state.test.mjs`：子进程调用补上超时与 `killSignal`，避免测试无限挂住；钩子路径改用 `fileURLToPath`，仓库路径带空格时不再找不到文件。
+
 ## [0.3.0] - 2026-12-01
 
 ### Changed
