@@ -33,18 +33,18 @@
 | Grok | 互联网与 X 检索；规格明确的后端；审查第二意见；额度兜底复核 | `grok-4.7-build-fast` | `xhigh` | `grok` CLI；偏慢 |
 | Cursor 里的 Grok | 官方 Grok 额度用尽后 | `grok-4.7-xhigh-fast` | 含在 ID 里 | `agent` CLI |
 | Claude API | 用户当次说「用 API」时分担额度 | 别名或完整 ID | 显式 `--effort` | `claude` CLI + 密钥，设 `--budget` |
-| Gemini Neon | 「Gemini：可用」时前端设计（high）、精准执行（medium） | `gemini-4-neon-high` / `gemini-4-neon-medium` | 含在 ID 里 | `agy` CLI |
-| Gemini Hydrogen | 「Gemini：可用」时后端脚本（high）、路径验证（medium） | `gemini-4-hydrogen-high` / `gemini-4-hydrogen-medium` | 含在 ID 里 | 同上 |
+| Gemini Neon | 「Gemini：可用」时的前端实现主力：较大实现、省 Claude 下的设计稿交 high，精准执行交 medium；GPT 额度耗尽时接后端（high） | `gemini-4-neon-high` / `gemini-4-neon-medium` | 含在 ID 里 | `agy` CLI |
+| Gemini Hydrogen | 「Gemini：可用」时只做路径验证 | `gemini-4-hydrogen-medium` | 含在 ID 里 | 同上 |
 | Gemini Argon / Flash | Neon 不可用时回退 / 最后备用只读 | `gemini-4-argon-high` / `gemini-3.8-flash-high` | 含在 ID 里 | 同上 |
 
 - 只在用户点名时用：Cursor 里的其它模型、Devin、agy 里的 Claude、Gemini Carbon、GPT Terra、Luna。
-- GPT：默认模式只用 Sol；均衡、省 Claude 下要设计感的派 Astra。用户说「用 / 不用 Astra」以用户为准。Sol 会往仓库写报告，任务书要禁止。外部模型不当协调器；做不好换 Claude，不一路加档。
+- GPT：默认模式只用 Sol；均衡、省 Claude 下要设计感的派 Astra，「Gemini：可用」时前端改派 Neon（§4）。用户说「用 / 不用 Astra」以用户为准。Sol 会往仓库写报告，任务书要禁止。外部模型不当协调器；做不好换 Claude，不一路加档。
 - Fast（读回合注入）：GPT 用户明确允许才加 `--fast`；Grok 默认 fast，用户说不用时改 `grok-4.7`（Cursor 里 `grok-4.7-xhigh`）；Claude fast 要账号开了额外用量。
 
 ## 3. 优先级与额度兜底
 
 - Grok 官方 CLI → Cursor；GPT 走官方 Codex CLI；不走第三方封装。看图交 Claude。
-- GPT 或 Claude 额度不够：复核改派 Grok。均衡模式 GPT 用光：后端脚本交 Grok，前端精准执行交 Neon medium，Astra 的活回到 Opus medium。Grok 也不够：只读交 Gemini Flash。
+- GPT 或 Claude 额度不够：复核改派 Grok。均衡模式 GPT 用光：后端脚本交 Grok，前端精准执行交 Neon medium，Astra 的活回到 Opus medium。Grok 也不够：只读交 Gemini Flash。「Gemini：可用」时的额度兜底见 §4「Gemini 可用时」。
 
 ## 4. 路由表
 
@@ -64,4 +64,21 @@
 | 常规复核 | Opus medium + Haiku high | 同左 | Astra 或 Grok + Haiku high |
 | 高风险异系复核 | Opus medium + Sol | Opus medium + Sol 或 Astra | Astra + Grok + 协调器 |
 
-Gemini 可用时只在均衡模式改派：前端设计 Neon high，精准执行 Neon medium，后端脚本 Hydrogen high，路径验证 Hydrogen medium；并发、资金、文案、看图、复核和方案取舍不派 Gemini。
+### Gemini 可用时
+
+回合注入显示「Gemini：可用」时，均衡、省 Claude 两种模式按下表改派，表里没列的任务照上表；默认模式不改派。Gemini 没开时按上表，均衡、省 Claude 照常用 Astra。
+
+| 任务 | 均衡 + Gemini | 省 Claude + Gemini |
+|---|---|---|
+| 前端方案、页面、动效设计 | Opus medium 出方案和设计稿，定稿后再交下游实现 | Neon high 出稿，协调器审稿 |
+| 前端实现（定稿后范围较大的） | Neon high | Neon high |
+| 前端精准执行 | Neon medium | Neon medium |
+| 跨模块方案设计 | Opus medium | 后端为主交 Sol，前端为主交 Neon high |
+| 后端：关键、稍需思考的、脚本、小实现 | Sol（money、auth、迁移、部署由协调器读 diff 并实测）；GPT 额度耗尽时 Neon high | 同左 |
+| 路径验证 | Hydrogen medium | Hydrogen medium |
+
+- 前端不派 Astra（用户说「用 Astra」时以用户为准）；后端也不派 Astra，Astra 只留在复核位。
+- 并发、状态机、资金类，以及文案、看图、复核、方案取舍，都不派 Gemini。依据：Neon medium 和 high 漏了同一个超时边界分支（项目模型评测 §8）。长规格、多分支的前端逻辑也交 Sol 或 Opus medium。
+- 升降档：Neon medium 交付不过关，先查任务书，再升到 Neon high；Neon high 两轮不过，改派 Opus medium。
+- 后端的 Gemini 位用 Neon high，不用 Hydrogen（Neon 更强；Hydrogen 只做路径验证）。主力仍是 Sol，GPT 额度耗尽时后端交 Neon high，Neon 也不可用再交 Grok；并发、状态机、资金类仍不交 Gemini。
+- Gemini 额度耗尽或启动失败时，这次任务退回上表同模式那一列。

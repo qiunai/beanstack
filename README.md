@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <img alt="version" src="https://img.shields.io/badge/version-0.2.0-green.svg">
+  <img alt="version" src="https://img.shields.io/badge/version-0.3.0-green.svg">
   <img alt="Agent Skill" src="https://img.shields.io/badge/Agent%20Skill-SKILL.md-d97757.svg">
   <img alt="hosts" src="https://img.shields.io/badge/hosts-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-555.svg">
   <img alt="OpenSpec" src="https://img.shields.io/badge/built%20on-OpenSpec-7c3aed.svg">
@@ -37,7 +37,7 @@
 
 ## What it is
 
-BeanStack is an **Agent Skill**: one `SKILL.md` entry point, plus 11 reference documents loaded on demand and a few scripts. It is not tied to any one agent. Once the coordinator has read it, it knows how to break a task down, whom to hand each piece to, and what counts as proof that the work is done.
+BeanStack is an **Agent Skill**: one `SKILL.md` entry point, plus 12 reference documents loaded on demand and a few scripts. It is not tied to any one agent. Once the coordinator has read it, it knows how to break a task down, whom to hand each piece to, and what counts as proof that the work is done.
 
 <p align="center"><img src="assets/workflow.svg" alt="BeanStack workflow" width="100%"></p>
 
@@ -295,15 +295,17 @@ You pick the mode, and it stays in effect until you change it:
 |---|---|---|---|
 | For | Claude-only subscription, or the most reliable quality | Both Claude and GPT, spreading the quota load | Claude quota nearly gone |
 | Coordinator | Opus 5.5 medium | Opus 5.5 medium | Opus 5.5 medium |
-| Frontend design, pages, motion | Opus medium | Opus medium shared with GPT Astra xhigh (Neon high when Gemini is available) | GPT Astra xhigh |
-| Precise frontend execution | Sonnet 5.5 high | GPT Sol xhigh (Neon medium when Gemini is available) | GPT Sol xhigh |
+| Frontend design, pages, motion | Opus medium | Opus medium shared with GPT Astra xhigh (Opus medium alone when Gemini is available) | GPT Astra xhigh (Neon high when Gemini is available) |
+| Frontend implementation | Sonnet 5.5 high | GPT Sol xhigh (when Gemini is available: Neon medium for precise work, Neon high for larger work) | Same |
 | Critical backend (money, auth, migrations, deploys) | Opus medium | Opus medium or Sol | Sol; the coordinator reads the diff and tests it personally |
 | Concurrency, state machines | Opus medium + Sol review | Sol + Opus medium review | Sol + Astra or Grok review |
 | Small, well-specified tasks | Haiku 5.5 high | Haiku high or Sol | Sol |
 | Recon, bulk reads, long documents | Haiku 5.5 high (fan out) | Same | Same; Grok when short |
 | Web research | Grok + Haiku high in parallel | Same | Grok |
-| User-path verification | Sonnet high | Same (Hydrogen medium when Gemini is available) | Grok, else Sonnet high |
+| User-path verification | Sonnet high | Same (Hydrogen medium when Gemini is available) | Grok, else Sonnet high (Hydrogen medium when Gemini is available) |
 | High-risk cross-vendor review | Opus medium + Sol | Opus medium + Sol or Astra | Astra + Grok + coordinator |
+
+"Gemini available" is a separate switch that only changes Balanced and Save-Claude. Astra stops taking frontend work, Sol keeps the backend (Neon high takes over when GPT quota runs out), and concurrency, state machine and money work never go to Gemini.
 
 Full routing table and quota fallback order: [model-roster.md](skills/beanstack/references/model-roster.md).
 
@@ -392,7 +394,7 @@ Opus 5.5 · medium  ▰▰▱▱│▱▱▱▱▱▱ 192K/1M  7d 95% 至11/30 1
 
 ```
 beanstack/
-├── skills/beanstack/      the skill: SKILL.md + references/ (11 docs) + scripts/ (dispatch launcher and stats scripts)
+├── skills/beanstack/      the skill: SKILL.md + references/ (12 docs) + scripts/ (dispatch launcher and stats scripts)
 ├── templates/
 │   ├── AGENTS.md          project baseline template
 │   ├── agents/            6 subagent definitions (scout / exec / core / design / review / verify)
@@ -413,12 +415,13 @@ beanstack/
 
 ## Roadmap
 
-Current release: **v0.2.0**. The skill text is currently in Chinese; the English edition is next.
+Current release: **v0.3.0**. The skill text is currently in Chinese; the English edition is next.
 
-- **v0.2.0 (current)**: companion hook suite (subagent discipline, mode/switch parsing, compaction recovery, verifier/stop guards, Chinese output config), bottom status line reference, Claude Design frontend workflow, and full task-by-task benchmark tables
-- **v0.2.x**: English edition of the skill (`skills/beanstack-en/`); `channels.sh --suggest-mode`
-- **v0.3**: open-source eval harness so you can re-run the model benchmark on your own repository; more channels such as DeepSeek
-- **v0.4**: package as a plugin for one-command install
+- **v0.3.0 (current)**: routing for when Gemini is available (Neon for frontend, Hydrogen for verification, Sol keeps the backend), the `writing.md` anti-slop rules, adversarial review and PR babysitting, a completion audit, and Lean 4 proof criteria
+- **v0.2.0**: companion hook suite (subagent discipline, mode/switch parsing, compaction recovery, verifier/stop guards, Chinese output config), bottom status line reference, Claude Design frontend workflow, and full task-by-task benchmark tables
+- **v0.3.x**: English edition of the skill (`skills/beanstack-en/`); `channels.sh --suggest-mode`
+- **v0.4**: open-source eval harness so you can re-run the model benchmark on your own repository; more channels such as DeepSeek
+- **v0.5**: package as a plugin for one-command install
 - **v1.0**: stable model roster and routing table format
 
 Details in [ROADMAP.md](ROADMAP.md).

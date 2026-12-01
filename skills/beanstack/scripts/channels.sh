@@ -102,7 +102,7 @@ for row in "${rows[@]}"; do
   fi
   if [[ "$conf" != 待核实 ]]; then
     conf_path="${conf/#\~/$HOME}"
-    [[ -e "$conf_path" ]] || conf="$conf（不存在）"
+    [[ -e "$conf_path" ]] || conf="${conf}（不存在）"
   fi
   printf '%-8s %-6s %-28s %-30s %s\n' "$channel" "$state" "${ver:--}" "$lscmd" "$conf"
 done

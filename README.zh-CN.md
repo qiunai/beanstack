@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <img alt="version" src="https://img.shields.io/badge/version-0.2.0-green.svg">
+  <img alt="version" src="https://img.shields.io/badge/version-0.3.0-green.svg">
   <img alt="Agent Skill" src="https://img.shields.io/badge/Agent%20Skill-SKILL.md-d97757.svg">
   <img alt="hosts" src="https://img.shields.io/badge/hosts-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-555.svg">
   <img alt="OpenSpec" src="https://img.shields.io/badge/built%20on-OpenSpec-7c3aed.svg">
@@ -37,7 +37,7 @@
 
 ## 是什么
 
-BeanStack 是一份**技能（Agent Skill）**：一个 `SKILL.md` 入口，加 11 份按需读取的参考文档和几个脚本。它不绑定某个 Agent。主协调器读了它，就知道一次任务该怎么拆、派给谁、用什么证明做完了。
+BeanStack 是一份**技能（Agent Skill）**：一个 `SKILL.md` 入口，加 12 份按需读取的参考文档和几个脚本。它不绑定某个 Agent。主协调器读了它，就知道一次任务该怎么拆、派给谁、用什么证明做完了。
 
 <p align="center"><img src="assets/workflow.zh-CN.svg" alt="BeanStack 工作流" width="100%"></p>
 
@@ -295,15 +295,17 @@ git clone https://github.com/qiunai/beanstack.git ~/.beanstack
 |---|---|---|---|
 | 适合 | 只有 Claude 订阅，或要最稳的质量 | Claude 和 GPT 都有，想分摊额度 | Claude 额度快见底 |
 | 协调器 | Opus 5.5 medium | Opus 5.5 medium | Opus 5.5 medium |
-| 前端方案、页面、动效 | Opus medium | Opus medium 与 GPT Astra xhigh 分担（Gemini 可用时 Neon high） | GPT Astra xhigh |
-| 前端精准执行 | Sonnet 5.5 high | GPT Sol xhigh（Gemini 可用时 Neon medium） | GPT Sol xhigh |
+| 前端方案、页面、动效 | Opus medium | Opus medium 与 GPT Astra xhigh 分担（Gemini 可用时只由 Opus medium 出稿） | GPT Astra xhigh（Gemini 可用时 Neon high） |
+| 前端实现 | Sonnet 5.5 high | GPT Sol xhigh（Gemini 可用时：精准执行 Neon medium，较大实现 Neon high） | 同左 |
 | 关键后端（钱、登录、迁移、部署） | Opus medium | Opus medium 或 Sol | Sol，协调器亲自读 diff 并实测 |
 | 并发、状态机 | Opus medium + Sol 复核 | Sol + Opus medium 复核 | Sol + Astra 或 Grok 复核 |
 | 小实现（规格写清） | Haiku 5.5 high | Haiku high 或 Sol | Sol |
 | 侦察、批量只读、读长文 | Haiku 5.5 high（可多路） | 同左 | 同左，不够时 Grok |
 | 互联网调研 | Grok + Haiku high 两路 | 同左 | Grok |
-| 路径验证 | Sonnet high | 同左（Gemini 可用时 Hydrogen medium） | Grok，不够时 Sonnet high |
+| 路径验证 | Sonnet high | 同左（Gemini 可用时 Hydrogen medium） | Grok，不够时 Sonnet high（Gemini 可用时 Hydrogen medium） |
 | 高风险异厂复核 | Opus medium + Sol | Opus medium + Sol 或 Astra | Astra + Grok + 协调器 |
+
+「Gemini 可用」是单独的开关，只改均衡和省 Claude 两种模式：前端不再派 Astra，后端仍交 Sol（GPT 额度用完时交 Neon high），并发、状态机、资金类不派 Gemini。
 
 完整路由表和额度兜底顺序见 [model-roster.md](skills/beanstack/references/model-roster.md)。
 
@@ -392,7 +394,7 @@ Opus 5.5 · medium  ▰▰▱▱│▱▱▱▱▱▱ 192K/1M  7d 95% 至11/30 1
 
 ```
 beanstack/
-├── skills/beanstack/      技能本体：SKILL.md + references/（11 份）+ scripts/（派工启动器与统计脚本）
+├── skills/beanstack/      技能本体：SKILL.md + references/（12 份）+ scripts/（派工启动器与统计脚本）
 ├── templates/
 │   ├── AGENTS.md          项目基线模板
 │   ├── agents/            6 个子代理定义（scout / exec / core / design / review / verify）
@@ -413,12 +415,13 @@ beanstack/
 
 ## 路线图
 
-当前 **v0.2.0**。技能正文目前是中文，英文版排在后续版本。
+当前 **v0.3.0**。技能正文目前是中文，英文版排在后续版本。
 
-- **v0.2.0（当前）**：开源配套钩子套件（子代理纪律、模式切换、压缩保真、验证收尾拦截、强制中文配置）、底部状态栏参考脚本、Claude Design 前端设计规范与完整模型实测明细表
-- **v0.2.x**：英文版技能（`skills/beanstack-en/`）；`channels.sh --suggest-mode`
-- **v0.3**：开源评测框架，让你在自己的仓库上重跑模型评测；接入 DeepSeek 等更多通道
-- **v0.4**：打包成插件，一条命令安装
+- **v0.3.0（当前）**：Gemini 可用时的派工路由（前端 Neon、验证 Hydrogen、后端仍 Sol）、去 AI 味规则 `writing.md`、对抗复核与 PR 守护、完成审计、Lean 4 证明判据
+- **v0.2.0**：开源配套钩子套件（子代理纪律、模式切换、压缩保真、验证收尾拦截、强制中文配置）、底部状态栏参考脚本、Claude Design 前端设计规范与完整模型实测明细表
+- **v0.3.x**：英文版技能（`skills/beanstack-en/`）；`channels.sh --suggest-mode`
+- **v0.4**：开源评测框架，让你在自己的仓库上重跑模型评测；接入 DeepSeek 等更多通道
+- **v0.5**：打包成插件，一条命令安装
 - **v1.0**：模型清单与路由表格式稳定
 
 详见 [ROADMAP.md](ROADMAP.md)。

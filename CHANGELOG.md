@@ -2,6 +2,18 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循 [SemVer](https://semver.org/)。版本规则见 [ROADMAP.md](ROADMAP.md#版本规则--versioning)。
 
+## [0.3.0] - 2026-12-01
+
+### Changed
+- 路由表：新增「Gemini 可用时」一节，只改均衡和省 Claude 两种模式。前端方案由 Opus medium 出稿（省 Claude 下由 Gemini 4 Neon high 出），前端精准执行交 Neon medium、较大实现交 Neon high，前端不再派 GPT Astra；后端仍交 GPT Sol，GPT 额度用完时交 Neon high；路径验证交 Gemini 4 Hydrogen medium（评测命中 10/10、误报 0/3，中位 9.7 分钟，对照 Sonnet high 7.7 分钟）。并发、状态机、资金类不派 Gemini，依据是 Neon 两档漏了同一个超时边界分支。
+- 对抗复核按 pstack 的 interrogate 补全：给攻击者复述意图，只留真实运行证明的 finding，写明每家丢弃了几条；抽象计划不做对抗复核，改用 2–3 个原型回答。
+- 架构裁决：实现要靠 `any`、强制类型转换或多处同样的绕路才写得通，视为形状错了；多个模型各画形状时由另一个模型家族裁判。
+- 形式化验证：补 TLA+ 建模常见坑（规则写成 INVARIANT、终态补结束动作防误报死锁、限住状态空间），新增 Lean 4 证明的闭合判据。
+
+### Added
+- `references/writing.md`：去 AI 味规则（改写自 pstack 的 unslop，补了中文规则），用于交流类文字（客服回复、弹窗通知、社媒文案）和英文 README、PR 正文；正式的中文公告与更新日志建议另用 humanizer-zh。
+- SKILL.md：PR 守护（冲突 → 评审线程 → CI 的处理顺序，评论分修、驳回、上报）、安全暂停、说完成前的完成审计。
+
 ## [0.2.0] - 2026-11-26
 
 开源配套钩子套件、底部状态栏参考、Claude Design 设计工作法与完整模型实测明细表。

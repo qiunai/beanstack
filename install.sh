@@ -86,7 +86,7 @@ copy_or_template() {
     if [ -e "$fallback" ]; then
       say "跳过：$fallback 已存在"
     else
-      say "$dest 已存在，模板写到：$fallback（请手动合并）"
+      say "$dest 已存在，模板写到：${fallback}（请手动合并）"
       act cp "$src" "$fallback"
     fi
   else

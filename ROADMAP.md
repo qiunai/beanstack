@@ -25,13 +25,13 @@ BeanStack's upstream lives in a production repository. Retrospectives there keep
 - [ ] 独立需求核对表 CLI 工具（条目的增改、放行、证据登记）
 - [ ] `channels.sh --suggest-mode`：按本机检测到的通道建议用哪种模式
 
-## v0.3 — 可复现的评测 / Reproducible evals
+## v0.4 — 可复现的评测 / Reproducible evals
 
 - [ ] 开源评测框架：题卡格式、`verify-card`（证明基线红、参考绿）、判卷器、异厂评委、盲评画廊生成
 - [ ] 一套不依赖我们业务的公开题集（并发、资金、UI、动效、审查、长文）
 - [ ] 新通道：DeepSeek、OpenCode 等，按同一套题定档后再进路由表
 
-## v0.4 — 分发 / Distribution
+## v0.5 — 分发 / Distribution
 
 - [ ] 打包成 Claude Code 插件，一条命令安装技能、子代理和钩子
 - [ ] Codex 侧角色定义生成器（从 `templates/agents/` 生成）
