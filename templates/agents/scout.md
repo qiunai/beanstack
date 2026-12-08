@@ -1,6 +1,6 @@
 ---
 name: bs-scout
-description: 侦察位（Haiku · high）：只读的广度搜索、引用清单、读懂代码后的判断、读长文、日志归纳、批量核对、社区与互联网调研，代替内置 Explore。只交 文件:行 证据（联网调研附来源 URL），不改文件。读代码拿不准时协调器覆盖为 sonnet。
+description: 侦察位（Haiku · high）：只读的广度搜索、引用清单、读懂代码后的判断、读长文、日志归纳、批量核对、社区与互联网调研，代替内置 Explore。只交 文件:行 证据（联网调研附来源 URL），不改文件。Haiku 交付不过关时协调器再覆盖为 sonnet。
 model: haiku
 effort: high
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch

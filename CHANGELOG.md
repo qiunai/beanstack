@@ -2,6 +2,15 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循 [SemVer](https://semver.org/)。版本规则见 [ROADMAP.md](ROADMAP.md#版本规则--versioning)。
 
+## [0.4.0] - 2026-12-08
+
+### Changed
+- 模型偏好（`references/model-roster.md` §1）：从「拿不准就派 Opus」改为「选能胜任的最低一档」，分别写清 Haiku、Sonnet high、Opus medium 管哪类活和什么时候升级，Opus 派工过半时协调器自查。依据：一个真实项目 5 周的会话记录里，Haiku 子代理消息量降了 97%，Sonnet 执行位从 176 次降到 5 次，Opus 核心执行位单次耗时是 Sonnet 的 2–4 倍。派工仍由协调器判断，不加按档位拒绝的钩子。
+- 子代理模板：侦察位改成「Haiku 交付不过关再覆盖为 sonnet」；核心执行位只接新页面、整页或新组件的前端，局部 UI 微调和规格写清的实现交执行位。
+- 执行位与核心执行位模板加 `omitClaudeMd: true`，不常驻加载根指令，需要的规则留在 `prompt-preamble.md`（补了不删用户数据、密钥不进仓库、已发布迁移不改三条）。依据：预登记的盲法消融实验（完整指令 / 只给领域条款 / 最简根指令各 3 次，异厂模型盲评），中位分 7.92 / 7.92 / 7.59，差距没到预登记的 2 分。只测了规格清楚的实现任务，协调器不受影响；想恢复就删掉这一行。
+- 调度模式与路由表（`references/dispatch.md`、`model-roster.md` §3、§4）：均衡模式下后端实现交 GPT Sol、前端实现交 GPT Astra（Gemini 可用时交 Neon），Claude 做前端方案、设计审查、复核和小活；路由表每格只给一个执行者，不在原生和外部之间临场挑；额度耗尽时的换通道顺序集中写在 §3。
+- 派工闸（项目装了 `round-state` 钩子时）：均衡、省 Claude 或 Gemini 可用时，派执行类子代理要在 `description` 里写「路由：<行名>」，该行当前列没有 Claude 原生模型就拒绝并给出 `dispatch.sh` 命令；通道不可用、额度耗尽、用户限定通道时写「回落：<原因>」放行。依据：一个真实项目在均衡模式下派了 19 次 Opus 核心执行位，外部通道几乎没用上。
+
 ## [0.3.1] - 2026-12-01
 
 ### Fixed

@@ -4,6 +4,7 @@ description: 执行位（Sonnet · high）：规格写清的实现——后端�
 model: sonnet
 effort: high
 disallowedTools: Agent, Workflow, Monitor
+omitClaudeMd: true
 ---
 
 命令：定向测试和类型检查按项目 AGENTS.md 的验证速查表，只跑受影响的部分，不跑整包；长命令放后台，用项目约定的等待命令按输出文件分段等（前台 `timeout` 不超过 290000）；`<定向测试命令> > 日志 2>&1; echo exit=$?` 后读日志。
