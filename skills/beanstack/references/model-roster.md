@@ -27,15 +27,15 @@
 - 阶梯：Haiku high → Sonnet high → Opus medium → `fable`（最后一级是经验判断）。不用 Sonnet medium 写代码。先诊断再升级，带上失败证据；已在 high 的换更大模型，不加到 xhigh。
 - 覆盖定义时 `model`、`effort` 都写（只传 `model: opus` 会得到 Opus high）。多想少想靠档位，不靠提示词。
 - Haiku 的调研结论要核实，侦察题拆窄（单路 10 万 token 内）。
-- Sonnet high、Sol 做前端只做规格已定的精准执行，不改字号、间距、组件档位。
+- Sonnet high、Astra medium 做前端只做规格已定的精准执行，不改字号、间距、组件档位。
 
 ## 2. 外部通道
 
 | 通道 | 用途 | 模型 ID | 档位 | 本机需要 |
 |---|---|---|---|---|
-| Codex（Sol） | 并发、状态机、资金类后端；精确实现；异系复核 | `gpt-6.2-sol` | `xhigh` | `codex` CLI |
-| Codex（Astra） | 均衡、省 Claude 下的前端设计、方案、审查；3D 强（经验判断） | `gpt-6.2-astra` | `xhigh` | 同上，额度约 Sol 的 5 倍 |
-| Codex 内置子代理 | Codex 做协调器时的子代理，含路径验证 | `gpt-6.2-sol` | `xhigh` | 显式传模型与档位 |
+| Codex（Sol） | 2026-12-12 起暂停，三种模式都不派（用户拍板）；原来的并发、状态机、资金类后端、精确实现、异系复核改交 Astra medium | `gpt-6.2-sol` | `xhigh` | `codex` CLI |
+| Codex（Astra） | 前端设计、方案、审查，3D 强（经验判断），用 xhigh；原交 Sol 的后端、精确实现、异系复核用 medium（2026-12-12 用户拍板，依据项目模型评测 §10）。路由表格子写档位，派工时按格子传 `--effort` | `gpt-6.3-astra` | `xhigh` | 同上，额度约 Sol 的 5 倍；6.3 各档实测见 `docs/engineering/model-eval.md` §10 |
+| Codex 内置子代理 | Codex 做协调器时的子代理，含路径验证 | `gpt-6.3-astra` | `medium` | 显式传模型与档位 |
 | Grok | 互联网与 X 检索；规格明确的后端；审查第二意见；额度兜底复核 | `grok-4.7-build-fast` | `xhigh` | `grok` CLI；偏慢 |
 | Cursor 里的 Grok | 官方 Grok 额度用尽后 | `grok-4.7-xhigh-fast` | 含在 ID 里 | `agent` CLI |
 | Claude API | 用户当次说「用 API」时分担额度 | 别名或完整 ID | 显式 `--effort` | `claude` CLI + 密钥，设 `--budget` |
@@ -44,13 +44,13 @@
 | Gemini Argon / Flash | Neon 不可用时回退 / 最后备用只读 | `gemini-4-argon-high` / `gemini-3.8-flash-high` | 含在 ID 里 | 同上 |
 
 - 只在用户点名时用：Cursor 里的其它模型、Devin、agy 里的 Claude、Gemini Carbon、GPT Terra、Luna。
-- GPT：默认模式只用 Sol；均衡、省 Claude 下按 §4 路由表派 Sol 或 Astra，「Gemini：可用」时前端改派 Neon。用户说「用 / 不用 Astra」以用户为准。Sol 会往仓库写报告，任务书要禁止。外部模型不当协调器；做不好换 Claude，不一路加档。
+- GPT：三种模式都只派 6.3 Astra，Sol 暂停（2026-12-12 用户拍板，依据项目模型评测 §10）。原交 Sol 的活交 Astra medium（默认模式下即异系复核），原交 Astra 的交 Astra xhigh；按 §4 路由表派，「Gemini：可用」时看带 Gemini 的列，Neon、Hydrogen 的格不变。用户说「用 / 不用 Astra」以用户为准。Codex 会往仓库写报告，任务书要禁止。外部模型不当协调器；做不好换 Claude，不一路加档。
 - Fast（读回合注入）：GPT 用户明确允许才加 `--fast`；Grok 默认 fast，用户说不用时改 `grok-4.7`（Cursor 里 `grok-4.7-xhigh`）；Claude fast 要账号开了额外用量。
 
 ## 3. 优先级与额度兜底
 
 - Grok 官方 CLI → Cursor；GPT 走官方 Codex CLI；不走第三方封装。看图交 Claude。
-- 路由表点到的外部通道 `reason=quota` 或启动失败，按这个顺序换：Sol → Grok（Gemini 可用时前端活 → Neon，后端活 → Neon high → Grok）；Astra → Opus medium；Neon → 同模式未开 Gemini 那一列；Hydrogen → Sonnet high；Grok → 只读交 Gemini Flash。换到原生子代理时在 `description` 写「回落：<原因>」。
+- 路由表点到的外部通道 `reason=quota` 或启动失败，按这个顺序换：Astra medium → Grok（Gemini 可用时前端活 → Neon，后端活 → Neon high → Grok）；Astra xhigh → Opus medium；Neon → 同模式未开 Gemini 那一列；Hydrogen → Sonnet high；Grok → 只读交 Gemini Flash。换到原生子代理时在 `description` 写「回落：<原因>」。
 
 ## 4. 路由表
 
@@ -58,22 +58,22 @@
 
 | 任务 | 默认 | 默认 + Gemini | 均衡 | 均衡 + Gemini | 省 Claude | 省 Claude + Gemini |
 |---|---|---|---|---|---|---|
-| 前端方案 | Opus medium | Opus medium | Opus medium | Opus medium | Astra | Neon high |
-| 前端实现 | Opus medium | Opus medium | Astra | Neon high | Astra | Neon high |
-| 前端精准执行 | Sonnet high | Neon medium | Sol | Neon medium | Sol | Neon medium |
-| 跨模块方案 | Opus medium | Opus medium | Opus medium | Opus medium | Astra | Sol |
-| 关键后端 | Opus medium | Opus medium | Sol | Sol | Sol | Sol |
-| 并发状态机资金 | Opus medium | Opus medium | Sol | Sol | Sol | Sol |
-| 后端实现 | Sonnet high | Sonnet high | Sol | Sol | Sol | Sol |
-| 小实现 | Haiku high | Haiku high | Haiku high | Haiku high | Sol | Sol |
-| 文案 | Haiku high | Haiku high | Haiku high | Haiku high | Sol | Sol |
+| 前端方案 | Opus medium | Opus medium | Opus medium | Opus medium | Astra xhigh | Neon high |
+| 前端实现 | Opus medium | Opus medium | Astra xhigh | Neon high | Astra xhigh | Neon high |
+| 前端精准执行 | Sonnet high | Neon medium | Astra medium | Neon medium | Astra medium | Neon medium |
+| 跨模块方案 | Opus medium | Opus medium | Opus medium | Opus medium | Astra xhigh | Astra medium |
+| 关键后端 | Opus medium | Opus medium | Astra medium | Astra medium | Astra medium | Astra medium |
+| 并发状态机资金 | Opus medium | Opus medium | Astra medium | Astra medium | Astra medium | Astra medium |
+| 后端实现 | Sonnet high | Sonnet high | Astra medium | Astra medium | Astra medium | Astra medium |
+| 小实现 | Haiku high | Haiku high | Haiku high | Haiku high | Astra medium | Astra medium |
+| 文案 | Haiku high | Haiku high | Haiku high | Haiku high | Astra medium | Astra medium |
 | 侦察 | Haiku high | Haiku high | Haiku high | Haiku high | Haiku high | Haiku high |
 | 互联网调研 | Grok + Haiku high | Grok + Haiku high | Grok + Haiku high | Grok + Haiku high | Grok | Grok |
 | 路径验证 | Sonnet high | Hydrogen medium | Sonnet high | Hydrogen medium | Grok | Hydrogen medium |
 | 视觉验收 | Sonnet high | Sonnet high | Sonnet high | Sonnet high | Sonnet high | Sonnet high |
-| 设计审查 | Opus medium | Opus medium | Opus medium | Opus medium | Astra | Opus medium |
-| 常规复核 | Opus medium + Haiku high | Opus medium + Haiku high | Opus medium + Haiku high | Opus medium + Haiku high | Astra + Haiku high | Astra + Haiku high |
-| 高风险复核 | Opus medium + Sol | Opus medium + Sol | Opus medium + Sol | Opus medium + Sol | Astra + Grok | Astra + Grok |
+| 设计审查 | Opus medium | Opus medium | Opus medium | Opus medium | Astra xhigh | Opus medium |
+| 常规复核 | Opus medium + Haiku high | Opus medium + Haiku high | Opus medium + Haiku high | Opus medium + Haiku high | Astra xhigh + Haiku high | Astra xhigh + Haiku high |
+| 高风险复核 | Opus medium + Astra medium | Opus medium + Astra medium | Opus medium + Astra medium | Opus medium + Astra medium | Astra xhigh + Grok | Astra xhigh + Grok |
 | 顾问 | Fable medium | Fable medium | Fable medium | Fable medium | Fable medium | Fable medium |
 
 行的范围：
@@ -83,6 +83,6 @@
 - **视觉验收**：逐路由按设计规范查截图（看图交 Claude）。**设计审查**：设计简报、规范审查、把定稿翻成任务书。
 
 Gemini 的边界：
-- 并发、状态机、资金类，以及文案、看图、复核、方案取舍，都不派 Gemini。依据：Neon medium 和 high 漏了同一个超时边界分支（项目模型评测 §8）。长规格、多分支的前端逻辑也交 Sol 或 Opus medium（在 `description` 写「回落：长规格前端逻辑」）。
-- 前端不派 Astra（用户说「用 Astra」时以用户为准，写「回落：用户点名 Astra」）；Astra 在 Gemini 列只留在复核位。
+- 并发、状态机、资金类，以及文案、看图、复核、方案取舍，都不派 Gemini。依据：Neon medium 和 high 漏了同一个超时边界分支（项目模型评测 §8）。长规格、多分支的前端逻辑也交 Astra medium 或 Opus medium（在 `description` 写「回落：长规格前端逻辑」）。
+- 前端不派 Astra（用户说「用 Astra」时以用户为准，写「回落：用户点名 Astra」）；Astra 在 Gemini 列只留在复核位和原 Sol 的后端格（medium）。
 - 升降档：Neon medium 交付不过关，先查任务书，再升到 Neon high；Neon high 两轮不过，改派 Opus medium。

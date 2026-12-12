@@ -295,17 +295,19 @@ git clone https://github.com/qiunai/beanstack.git ~/.beanstack
 |---|---|---|---|
 | 适合 | 只有 Claude 订阅，或要最稳的质量 | Claude 和 GPT 都有，想分摊额度 | Claude 额度快见底 |
 | 协调器 | Opus 5.5 medium | Opus 5.5 medium | Opus 5.5 medium |
-| 前端方案、页面、动效 | Opus medium | Opus medium 与 GPT Astra xhigh 分担（Gemini 可用时只由 Opus medium 出稿） | GPT Astra xhigh（Gemini 可用时 Neon high） |
-| 前端实现 | Sonnet 5.5 high | GPT Sol xhigh（Gemini 可用时：精准执行 Neon medium，较大实现 Neon high） | 同左 |
-| 关键后端（钱、登录、迁移、部署） | Opus medium | Opus medium 或 Sol | Sol，协调器亲自读 diff 并实测 |
-| 并发、状态机 | Opus medium + Sol 复核 | Sol + Opus medium 复核 | Sol + Astra 或 Grok 复核 |
-| 小实现（规格写清） | Haiku 5.5 high | Haiku high 或 Sol | Sol |
+| 前端方案、页面、动效 | Opus medium | Opus medium | GPT Astra xhigh（Gemini 可用时 Neon high） |
+| 前端实现 | Sonnet 5.5 high | GPT Astra xhigh，规格已定的精准执行 Astra medium（Gemini 可用时：精准执行 Neon medium，较大实现 Neon high） | 同左 |
+| 关键后端（钱、登录、迁移、部署） | Opus medium | GPT Astra medium，协调器亲自读 diff 并实测 | 同左 |
+| 并发、状态机 | Opus medium + Astra medium 复核 | Astra medium + Opus medium 复核 | Astra medium + Grok 复核 |
+| 小实现（规格写清） | Haiku 5.5 high | Haiku high | Astra medium |
 | 侦察、批量只读、读长文 | Haiku 5.5 high（可多路） | 同左 | 同左，不够时 Grok |
 | 互联网调研 | Grok + Haiku high 两路 | 同左 | Grok |
 | 路径验证 | Sonnet high | 同左（Gemini 可用时 Hydrogen medium） | Grok，不够时 Sonnet high（Gemini 可用时 Hydrogen medium） |
-| 高风险异厂复核 | Opus medium + Sol | Opus medium + Sol 或 Astra | Astra + Grok + 协调器 |
+| 高风险异厂复核 | Opus medium + Astra medium | 同左 | Astra xhigh + Grok + 协调器 |
 
-「Gemini 可用」是单独的开关，只改均衡和省 Claude 两种模式：前端不再派 Astra，后端仍交 Sol（GPT 额度用完时交 Neon high），并发、状态机、资金类不派 Gemini。
+GPT 通道从 v0.5.0 起只用 GPT-6.3 Astra，Sol 暂停：后端、精确实现和异厂复核用 medium，前端设计与实现用 xhigh。依据是同一套 29 道题的四档实测，medium 执行题全过、主观分与 Sol 持平，耗时约四成、token 约一半；UI 成对比较 xhigh 最好（见[评测明细](docs/model-eval.md)）。
+
+「Gemini 可用」是单独的开关：前端实现改派 Neon、路径验证改派 Hydrogen，后端仍交 GPT Astra medium（GPT 额度用完时交 Neon high），并发、状态机、资金类不派 Gemini。
 
 完整路由表和额度兜底顺序见 [model-roster.md](skills/beanstack/references/model-roster.md)。
 
@@ -415,9 +417,11 @@ beanstack/
 
 ## 路线图
 
-当前 **v0.4.0**。技能正文目前是中文，英文版排在后续版本。
+当前 **v0.5.0**。技能正文目前是中文，英文版排在后续版本。
 
-- **v0.3.0（当前）**：Gemini 可用时的派工路由（前端 Neon、验证 Hydrogen、后端仍 Sol）、去 AI 味规则 `writing.md`、对抗复核与 PR 守护、完成审计、Lean 4 证明判据
+- **v0.5.0（当前）**：GPT 通道换成 GPT-6.3 Astra（后端、精确实现、异厂复核用 medium，前端用 xhigh），三种模式都暂停 Sol；派工闸按路由表格子里写的档位传 `--effort`
+- **v0.4.0**：派能胜任的最低一档模型、路由表每格一个执行者、执行位不常驻加载根指令
+- **v0.3.0**：Gemini 可用时的派工路由（前端 Neon、验证 Hydrogen、后端仍 Sol）、去 AI 味规则 `writing.md`、对抗复核与 PR 守护、完成审计、Lean 4 证明判据
 - **v0.2.0**：开源配套钩子套件（子代理纪律、模式切换、压缩保真、验证收尾拦截、强制中文配置）、底部状态栏参考脚本、Claude Design 前端设计规范与完整模型实测明细表
 - **v0.3.x**：英文版技能（`skills/beanstack-en/`）；`channels.sh --suggest-mode`
 - **v0.4**：开源评测框架，让你在自己的仓库上重跑模型评测；接入 DeepSeek 等更多通道

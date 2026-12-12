@@ -295,17 +295,19 @@ You pick the mode, and it stays in effect until you change it:
 |---|---|---|---|
 | For | Claude-only subscription, or the most reliable quality | Both Claude and GPT, spreading the quota load | Claude quota nearly gone |
 | Coordinator | Opus 5.5 medium | Opus 5.5 medium | Opus 5.5 medium |
-| Frontend design, pages, motion | Opus medium | Opus medium shared with GPT Astra xhigh (Opus medium alone when Gemini is available) | GPT Astra xhigh (Neon high when Gemini is available) |
-| Frontend implementation | Sonnet 5.5 high | GPT Sol xhigh (when Gemini is available: Neon medium for precise work, Neon high for larger work) | Same |
-| Critical backend (money, auth, migrations, deploys) | Opus medium | Opus medium or Sol | Sol; the coordinator reads the diff and tests it personally |
-| Concurrency, state machines | Opus medium + Sol review | Sol + Opus medium review | Sol + Astra or Grok review |
-| Small, well-specified tasks | Haiku 5.5 high | Haiku high or Sol | Sol |
+| Frontend design, pages, motion | Opus medium | Opus medium | GPT Astra xhigh (Neon high when Gemini is available) |
+| Frontend implementation | Sonnet 5.5 high | GPT Astra xhigh; Astra medium for precise work to a fixed spec (when Gemini is available: Neon medium for precise work, Neon high for larger work) | Same |
+| Critical backend (money, auth, migrations, deploys) | Opus medium | GPT Astra medium; the coordinator reads the diff and tests it personally | Same |
+| Concurrency, state machines | Opus medium + Astra medium review | Astra medium + Opus medium review | Astra medium + Grok review |
+| Small, well-specified tasks | Haiku 5.5 high | Haiku high | Astra medium |
 | Recon, bulk reads, long documents | Haiku 5.5 high (fan out) | Same | Same; Grok when short |
 | Web research | Grok + Haiku high in parallel | Same | Grok |
 | User-path verification | Sonnet high | Same (Hydrogen medium when Gemini is available) | Grok, else Sonnet high (Hydrogen medium when Gemini is available) |
-| High-risk cross-vendor review | Opus medium + Sol | Opus medium + Sol or Astra | Astra + Grok + coordinator |
+| High-risk cross-vendor review | Opus medium + Astra medium | Same | Astra xhigh + Grok + coordinator |
 
-"Gemini available" is a separate switch that only changes Balanced and Save-Claude. Astra stops taking frontend work, Sol keeps the backend (Neon high takes over when GPT quota runs out), and concurrency, state machine and money work never go to Gemini.
+From v0.5.0 the GPT channel uses only GPT-6.3 Astra, and Sol is paused: medium for backend, precise implementation and cross-vendor review, xhigh for frontend design and implementation. On the same 29-task suite, Astra medium passed every implementation task and matched Sol on judged quality in about 40% of the time and half the tokens; xhigh won the most head-to-head UI comparisons (see the [eval details](docs/model-eval.md)).
+
+"Gemini available" is a separate switch: frontend implementation moves to Neon and user-path verification to Hydrogen, the backend stays on GPT Astra medium (Neon high takes over when GPT quota runs out), and concurrency, state machine and money work never go to Gemini.
 
 Full routing table and quota fallback order: [model-roster.md](skills/beanstack/references/model-roster.md).
 
@@ -415,9 +417,11 @@ beanstack/
 
 ## Roadmap
 
-Current release: **v0.4.0**. The skill text is currently in Chinese; the English edition is next.
+Current release: **v0.5.0**. The skill text is currently in Chinese; the English edition is next.
 
-- **v0.3.0 (current)**: routing for when Gemini is available (Neon for frontend, Hydrogen for verification, Sol keeps the backend), the `writing.md` anti-slop rules, adversarial review and PR babysitting, a completion audit, and Lean 4 proof criteria
+- **v0.5.0 (current)**: the GPT channel moves to GPT-6.3 Astra (medium for backend, precise work and cross-vendor review; xhigh for frontend) and Sol is paused in every mode; the routing gate passes the effort written in a routing-table cell as `--effort`
+- **v0.4.0**: route to the cheapest model that can do the job, one executor per routing cell, executors skip the root instructions
+- **v0.3.0**: routing for when Gemini is available (Neon for frontend, Hydrogen for verification, Sol keeps the backend), the `writing.md` anti-slop rules, adversarial review and PR babysitting, a completion audit, and Lean 4 proof criteria
 - **v0.2.0**: companion hook suite (subagent discipline, mode/switch parsing, compaction recovery, verifier/stop guards, Chinese output config), bottom status line reference, Claude Design frontend workflow, and full task-by-task benchmark tables
 - **v0.3.x**: English edition of the skill (`skills/beanstack-en/`); `channels.sh --suggest-mode`
 - **v0.4**: open-source eval harness so you can re-run the model benchmark on your own repository; more channels such as DeepSeek

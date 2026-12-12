@@ -2,6 +2,15 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循 [SemVer](https://semver.org/)。版本规则见 [ROADMAP.md](ROADMAP.md#版本规则--versioning)。
 
+## [0.5.0] - 2026-12-12
+
+### Changed
+- 模型清单与路由表（`references/model-roster.md` §2、§3、§4，`dispatch.md`）：GPT 通道换成 GPT-6.3 Astra，默认、均衡、省 Claude 三种模式都暂停 Sol。原来交 Sol 的活（默认模式的异厂复核，均衡和省 Claude 的后端、精确实现、并发与资金类、高风险复核）交 Astra medium，原来交 Astra 的前端设计、实现、审查交 Astra xhigh。Gemini 可用时 Neon、Hydrogen 的分工不变。额度兜底改为 Astra medium → Grok，Astra xhigh → Opus medium。Codex 内置子代理改用 `gpt-6.3-astra` medium。依据：29 道题四档实测，medium 执行题全过、主观分与 Sol 持平，耗时约四成、token 约一半；UI 成对比较 xhigh 最好（见 `docs/model-eval.md` 第七节）。
+- 派工闸：路由表格子写了档位（如「Astra medium」）时，按这个档位传 `--effort`。Codex 的档位不在模型 ID 里，以前会一律按清单那一行的默认档派。
+- 复核（`SKILL.md`、`references/verification.md`「复核 finding」）：finding 只分 Important、Nit（最多 5 条）、Pre-existing 三类，只有 Important 拦合并；第 2 轮起只审新 diff，不重开已关的 finding；新增复核规则或守卫的候选，要在至少 2 个 PR 里出现过再写成检查。参考 Anthropic《How the Claude Code team does code review》。
+- 验证（`references/verification.md`）：比较提示词、模型或规则这类有随机性的变体时，跑前冻结变体、任务和评分口径，每臂至少 2 次，差值落在运行间波动里判「不确定」；两两比较交换 A/B 顺序，顺序一换结论就翻的算平局。
+- 任务书前言（`references/prompt-preamble.md`）：任务书写了时间或调用预算时按它排节奏；预算眼看不够，先交已验证的部分，写清剩余步骤，不悄悄缩小目标。
+
 ## [0.4.0] - 2026-12-08
 
 ### Changed
