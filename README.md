@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <img alt="version" src="https://img.shields.io/badge/version-0.4.0-green.svg">
+  <img alt="version" src="https://img.shields.io/badge/version-0.6.0-green.svg">
   <img alt="Agent Skill" src="https://img.shields.io/badge/Agent%20Skill-SKILL.md-d97757.svg">
   <img alt="hosts" src="https://img.shields.io/badge/hosts-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-555.svg">
   <img alt="OpenSpec" src="https://img.shields.io/badge/built%20on-OpenSpec-7c3aed.svg">
@@ -146,7 +146,7 @@ Add `--dry-run` to see what it would do without writing anything.
 
 ### Using it
 
-Describe what you want as usual; non-trivial tasks trigger BeanStack automatically. To spread the quota load, say "use balanced mode" (the three modes are described [below](#dispatch-and-model-modes)).
+Describe what you want as usual; non-trivial tasks trigger BeanStack automatically. From v0.6.0, **Balanced mode is the default**; say "switch back to default mode" whenever you want Claude-only routing (see [below](#dispatch-and-model-modes)).
 
 > [!WARNING]
 > **External model channels run without permission prompts by default.** `dispatch.sh` is built for unattended dispatch: grok runs with `--always-approve`, cursor with `--trust --force`, devin in `dangerous` mode, agy skips permission prompts, and claude-api uses `bypassPermissions`. Only dispatch in repositories you trust, ideally in an isolated worktree. Codex runs repository hooks only if you explicitly set `BEANSTACK_CODEX_TRUST_HOOKS=1`.
@@ -289,12 +289,12 @@ Before fixing a bug, run through the "same-class sweep" checklist to find its si
 
 The coordinator detects which external CLIs are installed locally (Codex, Grok, Gemini/Antigravity, Cursor, Devin, Claude API) and routes work to them by role. A channel that is missing or fails to start falls through to the next one in priority order, ending at the host's own subagents. **A single agent is enough to use the whole workflow.**
 
-You pick the mode, and it stays in effect until you change it:
+Balanced mode is active by default; an explicit switch (Default / Save-Claude) stays in effect until you change it again:
 
 | | **Default** | **Balanced** | **Save-Claude** |
 |---|---|---|---|
 | For | Claude-only subscription, or the most reliable quality | Both Claude and GPT, spreading the quota load | Claude quota nearly gone |
-| Coordinator | Opus 5.5 medium | Opus 5.5 medium | Opus 5.5 medium |
+| Coordinator | Opus 5.5 medium | Host as coordinator (Claude: Opus medium / OpenBot·Antigravity: Gemini 4 Neon high / Codex: Astra medium) | Opus 5.5 medium |
 | Frontend design, pages, motion | Opus medium | Opus medium | GPT Astra xhigh (Neon high when Gemini is available) |
 | Frontend implementation | Sonnet 5.5 high | GPT Astra xhigh; Astra medium for precise work to a fixed spec (when Gemini is available: Neon medium for precise work, Neon high for larger work) | Same |
 | Critical backend (money, auth, migrations, deploys) | Opus medium | GPT Astra medium; the coordinator reads the diff and tests it personally | Same |
@@ -348,7 +348,7 @@ Rules written only in prompts fade over long sessions and inside subagents. Bean
 | **`bash-guard.mjs`** (`PreToolUse`) | Claude Code / Codex / Grok | Deterministically blocks direct `gh pr merge`, bypassing git hooks (`--no-verify`), bare `git push --force`, wide `pkill/killall`, and piping test commands into `tail`/`head`/`grep` without `pipefail`; **subagent discipline** (`agent_id` present): forbids subagents from spawning other agents, running full test suites, writing `while/until ... sleep` loops, or exceeding 290s foreground timeout |
 | **`round-state.mjs`** (lifecycle) | Claude Code | Parses mode switches (`Default / Balanced / Save-Claude`) and channel flags (`GPT fast`, `Grok fast`, `Astra`, `Gemini`) on every prompt, reminds the agent to follow BeanStack and reply in Chinese, persists verbatim user requests and re-injects contract + state + requests after compaction/resume, nudges the coordinator when editing product/UI files directly, logs live subagents into `dispatch-ledger.jsonl`, and blocks unclosed `playwright-cli` sessions or handwritten sleep loops on stop |
 | **`compact-instructions.md`** (`PreCompact`) | Claude Code | Tells the compactor what must survive summary: verbatim user authorizations/denials, per-item requirement status, active mode, background tasks, commits, and evidence paths |
-| **`claude-settings.json`** | Claude Code | Sets `"language": "chinese"` and `SLASH_COMMAND_TOOL_CHAR_BUDGET=4000` (measured saving of 5,000+ tokens per call on coordinator and every subagent) |
+| **`claude-settings.json`** | Claude Code | Sets `"language": "chinese"`, declarative `permissions.deny` (paired with `bash-guard.mjs` for defense-in-depth on irreversible git/PR commands), and `SLASH_COMMAND_TOOL_CHAR_BUDGET=4000` (measured saving of 5,000+ tokens per call on coordinator and every subagent) |
 
 <br>
 
@@ -378,7 +378,7 @@ Opus 5.5 · medium  ▰▰▱▱│▱▱▱▱▱▱ 192K/1M  7d 95% 至11/30 1
 | Area | Choice | Why |
 |---|---|---|
 | Spec management | [**OpenSpec**](https://github.com/Fission-AI/OpenSpec) | We tried [Superpowers](https://github.com/obra/superpowers) and several others before settling on it: proposal, spec delta and archive form one line that maps one-to-one onto PRs, and it is still manageable at 588 specs |
-| Visual style | **Claude Design** (on Claude) + your own `DESIGN.md` + [**Impeccable**](https://github.com/pbakaus/impeccable) | For brand-new pages or full redesigns on Claude, settle layout and interaction prototypes in **Claude Design** first, then implement faithfully using your project's `DESIGN.md` tokens — consistently beats blind AI UI generation. For a third-party visual skill we recommend Impeccable over [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) for detail control, token discipline and responsiveness |
+| Visual style | **Claude Design** (Claude) / **OpenDesign** (other hosts) + your own `DESIGN.md` + [**Impeccable**](https://github.com/pbakaus/impeccable) | For brand-new pages or full redesigns, settle prototypes in **Claude Design** on Claude hosts or **OpenDesign** (with a design system spec and 0-P0 anti-slop lint) on OpenBot / Antigravity / Codex hosts, then implement faithfully using your project's `DESIGN.md` tokens. For a third-party visual skill we recommend Impeccable for detail control, token discipline and responsiveness |
 | Browser verification | [**Playwright CLI**](https://github.com/microsoft/playwright-cli) | Built for coding agents; the verifier uses it to walk user paths and take screenshots |
 | External models | Codex CLI, Grok CLI, Antigravity, Cursor agent, Devin | All launched in the background by `scripts/dispatch.sh`, which writes a dispatch ledger and switches channels automatically when it detects quota exhaustion |
 
@@ -417,9 +417,10 @@ beanstack/
 
 ## Roadmap
 
-Current release: **v0.5.0**. The skill text is currently in Chinese; the English edition is next.
+Current release: **v0.6.0**. The skill text is currently in Chinese; the English edition is next.
 
-- **v0.5.0 (current)**: the GPT channel moves to GPT-6.3 Astra (medium for backend, precise work and cross-vendor review; xhigh for frontend) and Sol is paused in every mode; the routing gate passes the effort written in a routing-table cell as `--effort`
+- **v0.6.0 (current)**: Balanced mode as the default across all hosts (Claude / Gemini 4 Neon / Codex coordinators), dual-track Claude Design + OpenDesign prototyping, declarative `permissions.deny`, locked acceptance tests, and dispatch ledger summaries for statusline-free hosts
+- **v0.5.0**: the GPT channel moves to GPT-6.3 Astra (medium for backend, precise work and cross-vendor review; xhigh for frontend) and Sol is paused in every mode; the routing gate passes the effort written in a routing-table cell as `--effort`
 - **v0.4.0**: route to the cheapest model that can do the job, one executor per routing cell, executors skip the root instructions
 - **v0.3.0**: routing for when Gemini is available (Neon for frontend, Hydrogen for verification, Sol keeps the backend), the `writing.md` anti-slop rules, adversarial review and PR babysitting, a completion audit, and Lean 4 proof criteria
 - **v0.2.0**: companion hook suite (subagent discipline, mode/switch parsing, compaction recovery, verifier/stop guards, Chinese output config), bottom status line reference, Claude Design frontend workflow, and full task-by-task benchmark tables

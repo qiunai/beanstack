@@ -65,19 +65,27 @@ out="${seg_model}${SEP}${seg_ctx}"
 top=$([ -n "$dir" ] && git -C "$dir" rev-parse --show-toplevel 2>/dev/null)
 state="$top/.claude/state/round.json"
 if [ -n "$top" ] && { [ -f "$state" ] || [ -f "$top/.claude/hooks/round-state.mjs" ]; }; then
-  mode=default; gpt=false; grok=on; astra=null; gemini=false
+  mode=balanced; gpt=false; grok=on; astra=null; gemini=false
   if [ -f "$state" ]; then
-    IFS=$'\t' read -r mode gpt grok astra gemini < <(jq -r '[(.mode // "default"), ((.gptFast // false) | tostring), (if .grokFast == false then "off" else "on" end), (if .astraAllowed == true then "true" elif (.astraAllowed == false and .astraExplicit == true) then "false" else "null" end), (if .geminiAllowed == true then "true" else "false" end)] | @tsv' "$state" 2>/dev/null)
+    IFS=$'\t' read -r mode gpt grok astra gemini < <(jq -r '[
+      (if (.mode == "balanced" or .mode == "saver") then .mode
+       elif (.mode == "default" and (.modeExplicit == true or .modeSource == "explicit")) then "default"
+       else "balanced" end),
+      ((.gptFast // false) | tostring),
+      (if .grokFast == false then "off" else "on" end),
+      (if .astraAllowed == true then "true" elif (.astraAllowed == false and .astraExplicit == true) then "false" else "null" end),
+      (if .geminiAllowed == true then "true" else "false" end)
+    ] | @tsv' "$state" 2>/dev/null)
   fi
-  [ -n "$mode" ] || mode=default
+  case "$mode" in default|balanced|saver) ;; *) mode=balanced ;; esac
   [ -n "$gpt" ] || gpt=false
   [ -n "$grok" ] || grok=on
   case "$astra" in true | false) ;; *) astra=null ;; esac
   [ "$gemini" = true ] || gemini=false
   case "$mode" in
-    balanced) label="均衡" ;;
+    default) label="默认" ;;
     saver) label="省 Claude" ;;
-    *) label="默认" ;;
+    *) label="均衡" ;;
   esac
   [ "$mode" = balanced ] && [ "$gpt" = true ] && label="${label} · GPT fast"
   [ "$grok" = off ] && label="${label} · Grok 非 fast"

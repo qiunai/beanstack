@@ -14,7 +14,7 @@
 
 | 角色 | 定义 | 模型 | 档位 | 做什么 |
 |---|---|---|---|---|
-| 协调器 | 用户会话 | 常规 Opus medium；大重构、长时间无人值守用 Fable（经验判断） | 会话设置 | 只在阶段之间换 |
+| 协调器 | 用户会话 | Claude 宿主：Opus medium（大重构用 Fable）；OpenBot / Antigravity 宿主：Gemini 4 Neon high；Codex 宿主：Astra medium | 会话设置 | 宿主即协调器，默认走均衡模式，只在阶段之间换 |
 | 侦察 | 侦察定义 | `haiku` | `high` | 只读检索、读长文、日志归纳、云端调研；Haiku 交付不过关再升 `sonnet` |
 | 执行 | 执行定义 | `sonnet`（小实现、文案初稿覆盖为 `haiku`） | `high` | 规格写清的后端、脚本、测试、小修、前端精准微调 |
 | 核心执行 | 核心执行定义 | `opus` | `medium` | 新页面、整页或新组件的前端；跨模块或要取舍的实现；money、auth、迁移、部署 |
@@ -44,7 +44,7 @@
 | Gemini Argon / Flash | Neon 不可用时回退 / 最后备用只读 | `gemini-4-argon-high` / `gemini-3.8-flash-high` | 含在 ID 里 | 同上 |
 
 - 只在用户点名时用：Cursor 里的其它模型、Devin、agy 里的 Claude、Gemini Carbon、GPT Terra、Luna。
-- GPT：三种模式都只派 6.3 Astra，Sol 暂停（2026-12-12 用户拍板，依据项目模型评测 §10）。原交 Sol 的活交 Astra medium（默认模式下即异系复核），原交 Astra 的交 Astra xhigh；按 §4 路由表派，「Gemini：可用」时看带 Gemini 的列，Neon、Hydrogen 的格不变。用户说「用 / 不用 Astra」以用户为准。Codex 会往仓库写报告，任务书要禁止。外部模型不当协调器；做不好换 Claude，不一路加档。
+- GPT：三种模式都只派 6.3 Astra，Sol 暂停（2026-12-12 用户拍板，依据项目模型评测 §10）。日常修复、后端、测试、精准前端与异系复核统一交 Astra medium（16/16 全过、token 约为 xhigh 的 1/4），仅疑难排查失败升级时用 high，纯 UI 审美方案才保留 xhigh；按 §4 路由表派，「Gemini：可用」时看带 Gemini 的列，Neon、Hydrogen 的格不变。用户说「用 / 不用 Astra」以用户为准。Codex 会往仓库写报告，任务书要禁止。宿主即协调器（Claude / Gemini / Codex 均可作为当前会话协调器），写代码与审代码保持异系分离；外部执行做不好换通道，不一路盲目加档。
 - Fast（读回合注入）：GPT 用户明确允许才加 `--fast`；Grok 默认 fast，用户说不用时改 `grok-4.7`（Cursor 里 `grok-4.7-xhigh`）；Claude fast 要账号开了额外用量。
 
 ## 3. 优先级与额度兜底
@@ -54,7 +54,7 @@
 
 ## 4. 路由表
 
-协调器派工按这张表，每格只有一个执行者（复核行可以是两路并行，用 ` + ` 连接）。行名就是派原生子代理时 `description` 里写的「路由：<行名>」。回合注入显示「Gemini：可用」时看带「+ Gemini」的列。项目钩子按这张表门控：格子里没有 Claude 原生模型时，派原生子代理会被拒（派工闸，见 `dispatch.md`）。改格子就是改派工行为，钩子同步生效。
+协调器派工按这张表，**未指定模式时全仓默认看「均衡」列**（Gemini 可用时看「均衡 + Gemini」列）；每格只有一个执行者（复核行可以是两路并行，用 ` + ` 连接）。行名就是派原生子代理时 `description` 里写的「路由：<行名>」。回合注入显示「Gemini：可用」时看带「+ Gemini」的列。项目钩子按这张表门控：格子里没有 Claude 原生模型时，派原生子代理会被拒（派工闸，见 `dispatch.md`）。改格子就是改派工行为，钩子同步生效。
 
 | 任务 | 默认 | 默认 + Gemini | 均衡 | 均衡 + Gemini | 省 Claude | 省 Claude + Gemini |
 |---|---|---|---|---|---|---|
@@ -77,7 +77,7 @@
 | 顾问 | Fable medium | Fable medium | Fable medium | Fable medium | Fable medium | Fable medium |
 
 行的范围：
-- **前端方案**：新页面、整页改版、动效的方案与设计稿（Claude 宿主优先 Claude Design）。**前端实现**：定稿后范围较大的前端实现。**前端精准执行**：规格已定的局部微调，不改字号、间距、组件档位。
+- **前端方案**：新页面、整页改版、动效的方案与设计稿（Claude 宿主继续优先 Claude Design；其余宿主优先 OpenDesign + 设计系统规范并过静态防 AI 味检查 0 P0）。**前端实现**：定稿后范围较大的前端实现。**前端精准执行**：规格已定的局部微调，不改字号、间距、组件档位。
 - **关键后端**：money、auth、权限、迁移、部署。**并发状态机资金**：竞态、锁、重试、状态机、资金流。交外部模型时协调器亲自读 diff 并实测，异系复核仍按项目规则另派。
 - **后端实现**：规格写清、稍需思考的后端、脚本、测试。**小实现**：一两个文件、照做即可的改动。
 - **视觉验收**：逐路由按设计规范查截图（看图交 Claude）。**设计审查**：设计简报、规范审查、把定稿翻成任务书。

@@ -20,7 +20,7 @@
 
 | 通道 | 注意 |
 |---|---|
-| codex | stdin 必须是 EOF；额度耗尽的报错只出现在 stderr；不传 `--effort` 时沿用 `~/.codex/config.toml` 的推理档 |
+| codex | stdin 必须是 EOF；额度耗尽的报错只出现在 stderr；不传 `--effort` 时沿用 `~/.codex/config.toml` 的推理档；启动器用 `workspace-write` 沙箱（macOS Seatbelt），沙箱里起浏览器（Playwright 自带 Chromium 或系统 Chrome）会立刻崩溃并给用户弹「quit unexpectedly」（2026-12-12 复现），任务书写明浏览器类验证与截图交回协调器，项目可在测试配置里按 `CODEX_SANDBOX=seatbelt` 拦截 |
 | codex-review | 固定审查整个分支（相对主干），不是增量；同时设置 `review_model`。主干不是 `origin/main` 时设 `BEANSTACK_BASE_REF` |
 | grok | 不和 `-p` 同时用；多路派发时用 `--delay` 错开启动，避免服务端限流 |
 | cursor | 用量看最后一条 result |

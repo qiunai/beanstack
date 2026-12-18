@@ -42,7 +42,7 @@ description: 通用工程工作流手册，Claude Code、Codex、Cursor 共用�
 |---|---|
 | 各阶段 | 探索 `openspec-explore`；提案 `openspec-propose`；改已有变更 `openspec-update-change`；实现 `openspec-apply-change`；冻结 `openspec-verify-change` → `openspec-archive-change` |
 | 任何视觉产出 | 动手前读项目设计规范相关条款，加载 `frontend-design` + `impeccable` |
-| 新页面、整页改版、重新设计 | 使用 Claude 宿主时优先用 **Claude Design** 出原型与视觉定稿，再按项目设计规范 token 1:1 还原（其余宿主走 `references/dispatch.md`「设计稿先行」） |
+| 新页面、整页改版、重新设计 | 使用 Claude 宿主时优先用 **Claude Design** 出原型与视觉定稿；其余宿主（OpenBot / Antigravity 等）优先用 **OpenDesign**（配设计系统规范并通过静态防 AI 味检查 0 P0），定稿后按项目设计规范 token 1:1 还原（见 `references/dispatch.md`「设计稿先行」） |
 | 动效 | 新建 `animate`（按需 GSAP、`threejs-*`）；评审 `review-animations` / `improve-animations` |
 | 正式中文文案：更新说明、更新日志、官方公告 | `humanizer-zh`（用户点名 unslop 时改用 `references/writing.md`） |
 | 交流类文字：客服回复、弹窗通知（告诉用户修好了什么）、小红书文案、给用户的回复；英文 README、PR 正文、商店描述 | `references/writing.md`（unslop） |

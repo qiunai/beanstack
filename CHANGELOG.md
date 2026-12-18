@@ -2,6 +2,18 @@
 
 格式参照 [Keep a Changelog](https://keepachangelog.com/)，版本号遵循 [SemVer](https://semver.org/)。版本规则见 [ROADMAP.md](ROADMAP.md#版本规则--versioning)。
 
+## [0.6.0] - 2026-12-18
+
+### Changed
+- **全仓默认切为均衡模式**（`skills/beanstack/references/dispatch.md`、`model-roster.md`、`templates/hooks/round-state.mjs`、`templates/statusline/claude-statusline.sh`）：新会话及未指定模式时默认走「均衡」列（用户显式说「切回默认模式」可回到全 Claude，并通过 `modeSource: "explicit"` 跨分支保留；旧版未显式指定的 `default` 与无效枚举统一归一化为 `balanced`，状态栏与钩子口径完全一致）。
+- **多宿主协调器与 Astra 日常定档**（`references/model-roster.md`、`references/dispatch.md`）：明确「宿主即协调器」（Claude Code 用 Opus，OpenBot / Antigravity 用 Gemini 4 Neon high，Codex 用 Astra medium），全宿主统一走均衡路径并保持写代码与审代码异系分离；GPT-6.3 Astra 日常修复、后端、测试、精准前端与异系复核统一交 `medium`，仅疑难升级用 `high`，纯 UI 审美方案保留 `xhigh`。
+- **双轨前端设计稿工作法**（`SKILL.md`、`references/dispatch.md`、`references/model-roster.md`、`templates/hooks/round-state.mjs`）：Claude 宿主继续优先用 **Claude Design** 出原型定稿；其余宿主（OpenBot / Antigravity / Codex 等）优先用 **OpenDesign**（配设计系统规范、区段锚点、Tweaks 面板并过静态防 AI 味检查 0 P0），定稿后按项目 `DESIGN.md` token 1:1 还原。
+- **验收与环境安全收紧**（`references/dispatch.md`、`references/prompt-preamble.md`、`references/external-cli.md`）：新增「验收测试锁定」（先红测试单独提交，实现代理不得放宽既有断言或删覆盖）；子代理交付前须关闭验证浏览器会话与模拟器、浏览器只用无头 Chromium；补充 Codex macOS Seatbelt 沙箱内起浏览器崩溃的规避指引。
+
+### Added
+- **声明式防呆拦截**（`templates/claude-settings.json`）：新增 `permissions.deny`（`gh pr merge`、裸 `git push --force`/`-f`、`git commit/push --no-verify`），与 `PreToolUse(Bash)` `bash-guard.mjs` 构成双层防线。
+- **无状态栏宿主派工可见性**（`references/dispatch.md`）：面向 OpenBot 等无底部状态栏宿主，要求实时步骤清单标注模型/档位、交付末尾附紧凑 Markdown 派工台账表（任务｜通道｜模型/档位｜运行次数｜状态），外部派工仍走 `dispatch.sh` 写入同一账本。
+
 ## [0.5.0] - 2026-12-12
 
 ### Changed

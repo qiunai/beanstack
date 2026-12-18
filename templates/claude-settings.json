@@ -1,6 +1,15 @@
 {
-  "description": "BeanStack 项目级 Claude Code 配置：强制中文回复、控制技能清单字符预算（每次调用省 5000+ token），并注册确定性守卫（bash-guard）、回合状态/模式切换/子代理账本/收尾拦截（round-state）和压缩保真指令（PreCompact）。",
+  "description": "BeanStack 项目级 Claude Code 配置：强制中文回复、声明式 permissions.deny 前置拦截不可逆危险命令、控制技能清单字符预算（每次调用省 5000+ token），并注册确定性守卫（bash-guard）、回合状态/默认均衡模式/子代理账本/收尾拦截（round-state）和压缩保真指令（PreCompact）。",
   "language": "chinese",
+  "permissions": {
+    "deny": [
+      "Bash(gh pr merge:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git commit --no-verify:*)",
+      "Bash(git push --no-verify:*)"
+    ]
+  },
   "env": {
     "SLASH_COMMAND_TOOL_CHAR_BUDGET": "4000",
     "BEANSTACK_CODEX_TRUST_HOOKS": "1"

@@ -25,6 +25,8 @@ import {
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const DEFAULT_MODE = "balanced";
+const VALID_MODES = new Set(["default", "balanced", "saver"]);
 const MODE_LABEL = { default: "默认", balanced: "均衡", saver: "省 Claude" };
 const SESSION_LIMIT = 4000;
 const REQUESTS_LIMIT = 8000;
@@ -38,8 +40,8 @@ const FALLBACK_CONTRACT = [
   "推进契约（兜底版）：",
   "0. 非简单任务第一条回复先按 beanstack align.md 对齐：复述目标与最小改动、补专业术语、写验收证据，只在停止条件处停下问。",
   "1. 探索 → OpenSpec 提案 → 行为改动先红测试 → 派子代理实现（只跑受影响测试）→ 独立验证位按原话取证 → 体验验收 → 冻结开 PR。",
-  "2. UI 改动先读设计规范，加载 frontend-design + impeccable；新页面在 Claude 下优先用 Claude Design 出稿，交付前派独立验证位走用户路径。",
-  "3. 调度模式由用户指定；默认派子代理执行、协调器只裁决和收货。",
+  "2. UI 改动先读设计规范，加载 frontend-design + impeccable；新页面在 Claude 下优先用 Claude Design、其余宿主优先用 OpenDesign 出稿，交付前派独立验证位走用户路径。",
+  "3. 未指定模式时默认均衡模式（用户显式改口才切换）；默认派子代理执行、协调器只裁决和收货。",
   "4. 合并、发版、部署三件事各自等待用户明确授权，绝不私自执行。",
   "5. 给用户看的文字一律用中文。",
 ].join("\n");
@@ -97,8 +99,9 @@ function defaultState(branch = "") {
   return {
     branch,
     roundStart: new Date().toISOString(),
-    mode: "default",
+    mode: DEFAULT_MODE,
     modeExplicit: false,
+    modeSource: "default",
     gptFast: false,
     grokFast: true,
     astraAllowed: false,
@@ -114,6 +117,20 @@ function defaultState(branch = "") {
   };
 }
 
+export function normalizeModeState(raw) {
+  const rawMode = raw && typeof raw.mode === "string" ? raw.mode : "";
+  const explicit = raw?.modeExplicit === true;
+  const source = raw?.modeSource === "explicit" ? "explicit" : raw?.modeSource === "default" ? "default" : null;
+  if (!VALID_MODES.has(rawMode)) {
+    return { mode: DEFAULT_MODE, modeExplicit: false, modeSource: "default" };
+  }
+  if (rawMode === "default" && !explicit && source !== "explicit") {
+    return { mode: DEFAULT_MODE, modeExplicit: false, modeSource: "default" };
+  }
+  const modeSource = explicit || source === "explicit" ? "explicit" : "default";
+  return { mode: rawMode, modeExplicit: explicit, modeSource };
+}
+
 function loadState(project) {
   const file = stateFile(project);
   const branch = git(project, ["rev-parse", "--abbrev-ref", "HEAD"]) || "";
@@ -121,13 +138,15 @@ function loadState(project) {
   try {
     const parsed = JSON.parse(readFileSync(file, "utf8"));
     if (!parsed || typeof parsed !== "object") return defaultState(branch);
-    const merged = { ...defaultState(branch), ...parsed };
-    // 切换分支时保留用户的模式与通道偏好，但重置本轮计数与提醒状态。
+    const norm = normalizeModeState(parsed);
+    const merged = { ...defaultState(branch), ...parsed, ...norm };
+    // 切换分支时保留用户的模式与通道偏好（含显式切回默认时的 modeSource），重置本轮计数与提醒状态。
     if (branch && merged.branch && merged.branch !== branch) {
       return {
         ...defaultState(branch),
         mode: merged.mode,
         modeExplicit: false,
+        modeSource: merged.modeSource,
         gptFast: merged.gptFast,
         grokFast: merged.grokFast,
         astraAllowed: merged.astraAllowed,
@@ -255,9 +274,14 @@ export function detectSwitches(text) {
 }
 
 function formatFlags(state) {
+  const norm = normalizeModeState(state);
   const parts = [];
-  const label = MODE_LABEL[state.mode] || MODE_LABEL.default;
-  const spec = state.modeExplicit ? "用户指定" : state.mode === "default" ? "未指定" : "沿用";
+  const label = MODE_LABEL[norm.mode] || MODE_LABEL[DEFAULT_MODE];
+  const spec = norm.modeExplicit
+    ? "用户指定"
+    : norm.mode === DEFAULT_MODE && norm.modeSource !== "explicit"
+      ? "未指定"
+      : "沿用";
   parts.push(`模式：${label}（${spec}）`);
   if (state.mode === "balanced" && state.gptFast) parts.push("GPT fast：开");
   if (state.grokFast === false) parts.push("Grok fast：关");
@@ -416,6 +440,7 @@ function onPrompt(project, input) {
   if (detectedMode) {
     state.mode = detectedMode;
     state.modeExplicit = true;
+    state.modeSource = "explicit";
   }
   const switches = detectSwitches(prompt);
   Object.assign(state, switches);
@@ -475,7 +500,7 @@ function onPostEdit(project, input) {
     if (!state.uiReminded) {
       state.uiReminded = true;
       notes.push(
-        "UI 改动提醒：先读项目设计规范（DESIGN.md），加载 frontend-design + impeccable；新页面/整页改版在 Claude 下优先用 Claude Design 定稿；交付前派独立验证位（bs-verify）走真实用户路径。",
+        "UI 改动提醒：先读项目设计规范（DESIGN.md），加载 frontend-design + impeccable；新页面/整页改版在 Claude 下优先用 Claude Design，其余宿主优先用 OpenDesign 定稿；交付前派独立验证位（bs-verify）走真实用户路径。",
       );
     }
   }

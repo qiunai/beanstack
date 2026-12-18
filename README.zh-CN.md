@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <img alt="version" src="https://img.shields.io/badge/version-0.4.0-green.svg">
+  <img alt="version" src="https://img.shields.io/badge/version-0.6.0-green.svg">
   <img alt="Agent Skill" src="https://img.shields.io/badge/Agent%20Skill-SKILL.md-d97757.svg">
   <img alt="hosts" src="https://img.shields.io/badge/hosts-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-555.svg">
   <img alt="OpenSpec" src="https://img.shields.io/badge/built%20on-OpenSpec-7c3aed.svg">
@@ -146,7 +146,7 @@ git clone https://github.com/qiunai/beanstack.git ~/.beanstack
 
 ### 装完怎么用
 
-照常描述需求就行，非简单任务会自动触发 BeanStack。想分摊额度，就说「用均衡模式」（三种模式见[下文](#派工与模型模式)）。
+照常描述需求就行，非简单任务会自动触发 BeanStack。v0.6.0 起未指定时**默认走均衡模式**；想全程只用 Claude，说一句「切回默认模式」即可（三种模式见[下文](#派工与模型模式)）。
 
 > [!WARNING]
 > **外部模型通道默认不弹权限确认。** `dispatch.sh` 是为无人值守派工设计的：grok 带 `--always-approve`，cursor 带 `--trust --force`，devin 用 `dangerous` 模式，agy 跳过权限确认，claude-api 用 `bypassPermissions`。只在你信任的仓库里派，最好放在隔离的 worktree 里。codex 执行仓库钩子需要你显式设 `BEANSTACK_CODEX_TRUST_HOOKS=1`。
@@ -289,12 +289,12 @@ git clone https://github.com/qiunai/beanstack.git ~/.beanstack
 
 协调器会自动检测本机装了哪些外部 CLI（Codex、Grok、Gemini/Antigravity、Cursor、Devin、Claude API），按角色派过去。没装或启动失败的通道，按优先级换下一个，最后回落到宿主自己的子代理。**只有一个 Agent 也能完整使用。**
 
-模式由你指定，一直生效到你改口：
+未指定时默认走**均衡模式**；你显式改口（如「切回默认模式」「省 Claude 模式」）即生效到下次改口：
 
 | | **默认** | **均衡** | **省 Claude** |
 |---|---|---|---|
 | 适合 | 只有 Claude 订阅，或要最稳的质量 | Claude 和 GPT 都有，想分摊额度 | Claude 额度快见底 |
-| 协调器 | Opus 5.5 medium | Opus 5.5 medium | Opus 5.5 medium |
+| 协调器 | Opus 5.5 medium | 宿主即协调器（Claude：Opus medium / OpenBot·Antigravity：Gemini 4 Neon high / Codex：Astra medium） | Opus 5.5 medium |
 | 前端方案、页面、动效 | Opus medium | Opus medium | GPT Astra xhigh（Gemini 可用时 Neon high） |
 | 前端实现 | Sonnet 5.5 high | GPT Astra xhigh，规格已定的精准执行 Astra medium（Gemini 可用时：精准执行 Neon medium，较大实现 Neon high） | 同左 |
 | 关键后端（钱、登录、迁移、部署） | Opus medium | GPT Astra medium，协调器亲自读 diff 并实测 | 同左 |
@@ -348,7 +348,7 @@ GPT 通道从 v0.5.0 起只用 GPT-6.3 Astra，Sol 暂停：后端、精确实�
 | **`bash-guard.mjs`**（PreToolUse） | Claude Code / Codex / Grok | 确定性拦截直接 `gh pr merge`、绕过 git hooks（`--no-verify`）、裸 `git push --force`、宽匹配 `pkill/killall`、测试输出直接管道吞退出码；**子代理专属纪律**：禁止子代理再派代理、禁止跑整包全量测试、禁止手写 `while/until ... sleep` 轮询、前台超时不超过 290 秒 |
 | **`round-state.mjs`**（全生命周期） | Claude Code | 每次发言识别「默认 / 均衡 / 省 Claude」与通道开关（GPT fast / Grok fast / Astra / Gemini），自动提醒按 BeanStack 推进并**强制中文回复**；压缩或恢复后把推进契约、活跃 OpenSpec 变更与**用户原始需求**原样重新注入；协调器连续亲手改代码或首次改 UI 时提醒派工与设计规范；实时写子代理账本；收尾拦截遗留未关的 `playwright-cli` 会话与手写 sleep 等待 |
 | **`compact-instructions.md`**（PreCompact） | Claude Code | 上下文压缩前注入保真清单：强制保留用户授权/否决原话、每条需求状态、调度模式、后台任务、提交号与证据路径 |
-| **`claude-settings.json`** | Claude Code | 内置 `"language": "chinese"` 强制中文，并设置 `SLASH_COMMAND_TOOL_CHAR_BUDGET=4000`（实测主会话与每个子代理每次调用少 5,000+ token） |
+| **`claude-settings.json`** | Claude Code | 内置 `"language": "chinese"` 强制中文、声明式 `permissions.deny`（与 `bash-guard` 组成双层不可逆命令防线），并设置 `SLASH_COMMAND_TOOL_CHAR_BUDGET=4000`（实测主会话与每个子代理每次调用少 5,000+ token） |
 
 <br>
 
@@ -378,7 +378,7 @@ Opus 5.5 · medium  ▰▰▱▱│▱▱▱▱▱▱ 192K/1M  7d 95% 至11/30 1
 | 环节 | 选了什么 | 为什么 |
 |---|---|---|
 | 规格管理 | [**OpenSpec**](https://github.com/Fission-AI/OpenSpec) | 试过 [Superpowers](https://github.com/obra/superpowers) 等多套方案，最后选了它：提案、规格增量、归档一条线，能和 PR 一一对应，攒到 588 份规格还管得住 |
-| 视觉风格 | **Claude Design**（Claude 宿主）+ 自定义 `DESIGN.md` + [**Impeccable**](https://github.com/pbakaus/impeccable) | 用 Claude 做新页面或整页改版时，先用 **Claude Design** 出交互与视觉原型定稿，再按「还原构图与交互、颜色/字号/间距一律走项目 `DESIGN.md` token」落地——实测效果远好于让通用模型盲写前端。第三方视觉技能推荐 Impeccable：试过 [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) 等多个之后，它的细节把控、风格约束和自适应最好 |
+| 视觉风格 | **Claude Design**（Claude 宿主）/ **OpenDesign**（其他宿主）+ 自定义 `DESIGN.md` + [**Impeccable**](https://github.com/pbakaus/impeccable) | 做新页面或整页改版时，Claude 宿主优先用 **Claude Design**、OpenBot / Antigravity / Codex 等其他宿主优先用 **OpenDesign**（配设计系统规范并过防 AI 味 0 P0 检查）出原型定稿，再按「还原构图与交互、颜色/字号/间距一律走项目 `DESIGN.md` token」落地。第三方视觉技能推荐 Impeccable：细节把控、风格约束和自适应最好 |
 | 浏览器验证 | [**Playwright CLI**](https://github.com/microsoft/playwright-cli) | 为编码代理设计，验证位用它走用户路径、截图 |
 | 外部模型 | Codex CLI、Grok CLI、Antigravity、Cursor agent、Devin | 统一由 `scripts/dispatch.sh` 后台启动，写派工账本，识别额度耗尽后自动换通道 |
 
@@ -417,9 +417,10 @@ beanstack/
 
 ## 路线图
 
-当前 **v0.5.0**。技能正文目前是中文，英文版排在后续版本。
+当前 **v0.6.0**。技能正文目前是中文，英文版排在后续版本。
 
-- **v0.5.0（当前）**：GPT 通道换成 GPT-6.3 Astra（后端、精确实现、异厂复核用 medium，前端用 xhigh），三种模式都暂停 Sol；派工闸按路由表格子里写的档位传 `--effort`
+- **v0.6.0（当前）**：全仓默认切为均衡模式与多宿主协调器（Claude / Gemini 4 Neon / Codex），Claude Design + OpenDesign 双轨前端原型规范，声明式 `permissions.deny` 双层防呆、验收测试锁定与无状态栏宿主派工台账
+- **v0.5.0**：GPT 通道换成 GPT-6.3 Astra（后端、精确实现、异厂复核用 medium，前端用 xhigh），三种模式都暂停 Sol；派工闸按路由表格子里写的档位传 `--effort`
 - **v0.4.0**：派能胜任的最低一档模型、路由表每格一个执行者、执行位不常驻加载根指令
 - **v0.3.0**：Gemini 可用时的派工路由（前端 Neon、验证 Hydrogen、后端仍 Sol）、去 AI 味规则 `writing.md`、对抗复核与 PR 守护、完成审计、Lean 4 证明判据
 - **v0.2.0**：开源配套钩子套件（子代理纪律、模式切换、压缩保真、验证收尾拦截、强制中文配置）、底部状态栏参考脚本、Claude Design 前端设计规范与完整模型实测明细表
