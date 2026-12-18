@@ -144,3 +144,111 @@ test("pre-agent / post-agent write ledger and subagent-stop blocks unclosed play
     rmSync(dir, { recursive: true, force: true });
   }
 });
+test("v0.6.0: defaults to balanced, upgrades legacy unexplicit default, preserves explicit default across branches, and falls back invalid mode to balanced", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bs-v06-"));
+  try {
+    execFileSync("git", ["init", "-q", "-b", "main"], { cwd: dir });
+    execFileSync("git", ["config", "user.email", "test@example.com"], { cwd: dir });
+    execFileSync("git", ["config", "user.name", "Test"], { cwd: dir });
+    writeFileSync(join(dir, "README.md"), "init\n");
+    execFileSync("git", ["add", "README.md"], { cwd: dir });
+    execFileSync("git", ["commit", "-q", "-m", "init"], { cwd: dir });
+
+    const stateDir = join(dir, ".claude/state");
+    const env = { CLAUDE_PROJECT_DIR: dir, BEANSTACK_STATE_DIR: stateDir };
+
+    // 1. Fresh session defaults to balanced (unspecified)
+    const freshOut = JSON.parse(
+      runHook("prompt", { session_id: "s1", prompt: "帮我修一下登录错误提示" }, env),
+    );
+    assert.match(freshOut.hookSpecificOutput.additionalContext, /模式：均衡（未指定）/);
+
+    // 2. Legacy state (mode=default, modeExplicit=false, no modeSource) upgrades to balanced
+    writeFileSync(
+      join(stateDir, "round.json"),
+      JSON.stringify({ branch: "main", mode: "default", modeExplicit: false }),
+    );
+    const upgradedOut = JSON.parse(
+      runHook("prompt", { session_id: "s1", prompt: "继续检查" }, env),
+    );
+    assert.match(upgradedOut.hookSpecificOutput.additionalContext, /模式：均衡（未指定）/);
+
+    // 3. Invalid mode falls back to balanced
+    writeFileSync(
+      join(stateDir, "round.json"),
+      JSON.stringify({ branch: "main", mode: "bogus", modeExplicit: true }),
+    );
+    const invalidOut = JSON.parse(
+      runHook("prompt", { session_id: "s1", prompt: "继续检查" }, env),
+    );
+    assert.match(invalidOut.hookSpecificOutput.additionalContext, /模式：均衡（未指定）/);
+
+    // 4. Explicit switch back to default persists modeSource=explicit and survives branch switch
+    const explicitOut = JSON.parse(
+      runHook("prompt", { session_id: "s1", prompt: "切回默认模式" }, env),
+    );
+    assert.match(explicitOut.hookSpecificOutput.additionalContext, /模式：默认（用户指定）/);
+    const saved = JSON.parse(readFileSync(join(stateDir, "round.json"), "utf8"));
+    assert.equal(saved.mode, "default");
+    assert.equal(saved.modeSource, "explicit");
+
+    execFileSync("git", ["checkout", "-q", "-b", "feat/next"], { cwd: dir });
+    const crossBranchOut = JSON.parse(
+      runHook("prompt", { session_id: "s1", prompt: "新分支继续" }, env),
+    );
+    assert.match(crossBranchOut.hookSpecificOutput.additionalContext, /模式：默认（沿用）/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("v0.6.0: UI edit reminder mentions both Claude Design and OpenDesign", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bs-ui-od-"));
+  try {
+    const env = { CLAUDE_PROJECT_DIR: dir, BEANSTACK_STATE_DIR: join(dir, ".claude/state") };
+    const uiOut = JSON.parse(
+      runHook("post-edit", { tool_input: { file_path: join(dir, "src/Page.tsx") } }, env),
+    );
+    assert.match(uiOut.hookSpecificOutput.additionalContext, /Claude Design/);
+    assert.match(uiOut.hookSpecificOutput.additionalContext, /OpenDesign/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("v0.6.0: claude-statusline.sh defaults to balanced and aligns with round-state normalization", () => {
+  const statusline = fileURLToPath(new URL("../statusline/claude-statusline.sh", import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), "bs-sl-"));
+  try {
+    execFileSync("git", ["init", "-q", "-b", "main"], { cwd: dir });
+    const hooksDir = join(dir, ".claude/hooks");
+    const stateDir = join(dir, ".claude/state");
+    execFileSync("mkdir", ["-p", hooksDir, stateDir]);
+    writeFileSync(join(hooksDir, "round-state.mjs"), "// stub\n");
+
+    const payload = JSON.stringify({
+      model: { display_name: "Opus 5.5" },
+      effort: { level: "medium" },
+      workspace: { current_dir: dir },
+      context_window: { context_window_size: 1000000, current_usage: { input_tokens: 10000 } },
+    });
+    const runSl = () => execFileSync("bash", [statusline], { input: payload, encoding: "utf8", timeout: 15_000 });
+
+    // No round.json -> balanced
+    assert.match(runSl(), /模式 均衡/);
+
+    // Legacy unexplicit default -> balanced
+    writeFileSync(join(stateDir, "round.json"), JSON.stringify({ mode: "default", modeExplicit: false }));
+    assert.match(runSl(), /模式 均衡/);
+
+    // Invalid enum -> balanced
+    writeFileSync(join(stateDir, "round.json"), JSON.stringify({ mode: "bogus", modeExplicit: true }));
+    assert.match(runSl(), /模式 均衡/);
+
+    // Explicit default (persisted across branches via modeSource) -> default
+    writeFileSync(join(stateDir, "round.json"), JSON.stringify({ mode: "default", modeExplicit: false, modeSource: "explicit" }));
+    assert.match(runSl(), /模式 默认/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
